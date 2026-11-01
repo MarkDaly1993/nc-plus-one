@@ -61,34 +61,36 @@ def test_get_event_returns_400_if_id_is_invalid_type(client):
     assert response.status_code == 400
 
 def test_create_rsvp_returns_201_if_given_the_correct_token(client):
-    encoded_token = create_access_token(1)
-    response = client.post("/api/events/1/rsvp", json={"token": encoded_token},)
+    response = client.post("/api/events/1/rsvp",  headers={"Authorization": f"Bearer {create_access_token(1)}"})
     assert response.status_code== 201
 
 def test_create_rsvp_returns_404_if_event_is_not_found(client):
-    encoded_token = create_access_token(1)
-    response = client.post("/api/events/6/rsvp", json={"token": encoded_token},)
+    response = client.post("/api/events/6/rsvp", headers={"Authorization": f"Bearer {create_access_token(1)}"})
     assert response.status_code== 404
 
 def test_create_rsvp_returns_409_if_user_has_already_rsvped_for_that_event(client):
-    encoded_token = create_access_token(1)
-    response = client.post("/api/events/3/rsvp", json={"token": encoded_token},)
+    response = client.post("/api/events/3/rsvp", headers={"Authorization": f"Bearer {create_access_token(1)}"})
     assert response.status_code== 409
 
-def test_create_rsvp_returns_204_if_rsvp_is_alrady_booked(client):
+def test_create_rsvp_returns_the_correct_information_if_given_valid_info(client):
+    response = client.post("/api/events/1/rsvp", headers={"Authorization": f"Bearer {create_access_token(1)}"})
+    body = response.json()
+    assert body['rsvp']['attendee_id'] == 1
+
+def test_delete_rsvp_returns_204_if_rsvp_is_alrady_booked(client):
     response = client.delete("/api/events/3/rsvp/me", headers={"Authorization": f"Bearer {create_access_token(1)}"})
     assert response.status_code== 204
 
-def test_create_rsvp_returns_401_if_the_token_is_missing(client):
+def test_delete_rsvp_returns_401_if_the_token_is_missing(client):
     response = client.delete("/api/events/3/rsvp/me", headers={"Authorization": f"Bearer {''}"})
     assert response.status_code== 401
 
-def test_create_rsvp_returns_401_if_the_token_does_not_have_bearer(client):
+def test_delete_rsvp_returns_401_if_the_token_does_not_have_bearer(client):
     response = client.delete("/api/events/3/rsvp/me", headers={"Authorization": create_access_token(1)})
     assert response.status_code== 401
 
 
-def test_create_rsvp_returns_404_if_the_rsvp_does_not_exist_already(client):
+def test_delete_rsvp_returns_404_if_the_rsvp_does_not_exist_already(client):
     response = client.delete("/api/events/2/rsvp/me", headers={"Authorization": f"Bearer {create_access_token(1)}"})
     assert response.status_code== 404
 

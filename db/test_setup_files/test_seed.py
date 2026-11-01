@@ -1,7 +1,7 @@
 import psycopg2
 from connection_test import get_connection_to_database_test
 import json
-from password import hash_password
+from password_test import hash_password
 
 #This file if ran will reset the nc_plus_one_test database
 #This is done through the seed() function
@@ -122,36 +122,6 @@ def populate_data_base_with_rsvps_data(connection):
         (rsvp['attendee_id'], rsvp['event_id']))
     cursor.close()
 
-# def add_entrys_to_database_table(table, *args):
-#     cursor = connection.cursor()
-#     if table.lower() == 'users': 
-#         for entrys in args:
-#             statment = "INSERT INTO Users (name, email, password) VALUES (%s, %s, %s);"
-#             cursor.execute(statment, 
-#             (entrys['name'], entrys['email'], entrys['password']))
-    
-#     if table.lower() == 'venues': 
-#         for entrys in args:
-#             statment = "INSERT INTO Venues (name, address, capacity) VALUES (%s, %s, %s);"
-#             cursor.execute(statment, 
-#             (entrys['name'], entrys['address'], entrys['capacity']))
-
-#     if table.lower() == 'events': 
-#         for entrys in args:
-#             statment = "INSERT INTO Events (title, description, starts_at, ends_at, organiser_id, venue_id) VALUES (%s, %s, %s, %s, %s, %s);"
-#             cursor.execute(statment, 
-#             (entrys['title'], entrys['description'], entrys['starts_at'], entrys['ends_at'], entrys['organiser_id'], entrys['venue_id']))
-
-#     if table.lower() == 'rsvps': 
-#         for entrys in args:
-#             statment = "INSERT INTO Rsvps (attendee_id, event_id) VALUES (%s, %s);"
-#             cursor.execute(statment, 
-#             (entrys['attendee_id'], entrys['event_id']))
-#     else:
-#         cursor.close()
-#         return 'Sorry you have not entered a vaild table'
-#     cursor.close()
-
 def seed(conn):
     """Invokes the fucnctions to reset the database 
     and reseed the data into it"""
@@ -164,10 +134,9 @@ def seed(conn):
     conn.commit()
 
 
-
-
-# connection = get_connection_to_database_test()
-# seed(connection)
-# connection.close()
+if __name__ == '__main__':
+    connection = get_connection_to_database_test()
+    seed(connection)
+    connection.close()
 
 

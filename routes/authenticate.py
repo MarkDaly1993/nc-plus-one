@@ -1,8 +1,8 @@
 from fastapi import APIRouter, HTTPException, Response, status
 from db.test_setup_files.connection_test import get_connection_to_database_test as get_connection
-from pydantic import BaseModel
+from routes.schema import User_Login, User_Create
 from typing import Optional
-from db.test_setup_files.password import hash_password, verify_password
+from db.production.password import hash_password, verify_password
 from jwt_token import create_access_token
 from psycopg2.errors import UniqueViolation
 
@@ -10,14 +10,6 @@ from psycopg2.errors import UniqueViolation
 #route that is connected to app from main.py
 authenticate_router = APIRouter(prefix='/api/auth')
 
-class User_Login(BaseModel):
-    email: str 
-    password: str
-
-class User_Create(BaseModel):
-    name: str
-    email: str
-    password: str
 
 #takes a body with email and password
 #uses the User_Login

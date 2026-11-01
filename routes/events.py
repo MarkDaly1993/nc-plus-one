@@ -10,15 +10,6 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 #router that is connected to app in main.py
 event_router = APIRouter(prefix='/api/events')
 
-class Rsvp_Booking(BaseModel):
-    token: str
-
-# class Event_Create(BaseModel):
-#     title: str
-#     description: str
-#     starts_at: str
-#     end_at: str
-#     venue_id: int
 
 
 #If called will return all the entrys in events. 
@@ -61,11 +52,10 @@ def get_event(event_id: int) -> dict:
 #If called with a vaild token and id 
 #will create a single entry in the rsvp table 
 @event_router.post("/{event_id}/rsvp", status_code=201)
-def create_rsvp(event_id: int, body: Rsvp_Booking) -> dict:
+def create_rsvp(event_id: int, body: dict = Depends(get_current_user)) -> dict:
     connection = get_connection()
     cursor = connection.cursor()
-    decoded_token = decode_token(body.token)
-    user_id = decoded_token['sub']
+    user_id = body['sub']
     cursor.execute("SELECT * FROM rsvps WHERE attendee_id = %s AND event_id = %s;", (user_id, event_id))
     rows = cursor.fetchall()
     if len(rows) != 0:
