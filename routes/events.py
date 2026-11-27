@@ -25,7 +25,7 @@ def get_events() -> dict:
     connection.close()
     rows_list = []
     for row in rows:
-        rows_list.append({'id': row[0], 'title': row[1], 'start_at': row[2], 'end_at': row[3], 'location' : row[9]})
+        rows_list.append({'id': row[0], 'title': row[1], 'starts_at': row[3], 'ends_at': row[4], 'location' : row[9]})
     return {"events": rows_list}
 
 
@@ -53,6 +53,7 @@ def get_event(event_id: int) -> dict:
 #will create a single entry in the rsvp table 
 @event_router.post("/{event_id}/rsvp", status_code=201)
 def create_rsvp(event_id: int, body: dict = Depends(get_current_user)) -> dict:
+
     connection = get_connection()
     cursor = connection.cursor()
     user_id = body['sub']

@@ -1,7 +1,8 @@
 from datetime import datetime, timezone, timedelta
 from dotenv import load_dotenv
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from fastapi import HTTPException, Depends
+from fastapi import HTTPException, Depends 
+from jwt.exceptions import ExpiredSignatureError, InvalidTokenError
 import jwt
 import os
 
@@ -54,7 +55,7 @@ def get_current_user(credentials: HTTPAuthorizationCredentials | None = Depends(
     try:
         payload = jwt.decode(credentials.credentials, get_secret(), "HS256")
         yield payload
-    except():
+    except (ExpiredSignatureError, InvalidTokenError):
         raise unauthorised
 
     
